@@ -7,6 +7,7 @@ import ai.elimu.content_provider.rest.WordsService
 import ai.elimu.content_provider.room.GsonToRoomConverter.getWord
 import ai.elimu.content_provider.room.db.RoomDb
 import ai.elimu.content_provider.room.entity.Word_LetterSound
+import ai.elimu.content_provider.util.showProgress
 import ai.elimu.model.v2.gson.content.LetterSoundGson
 import ai.elimu.model.v2.gson.content.WordGson
 import android.os.Bundle
@@ -84,7 +85,7 @@ class WordsFragment : Fragment() {
                             .show()
                     }
 
-                    binding.progressBarWords.visibility = View.GONE
+                    binding.downloadProgress.root.visibility = View.GONE
                 }
             }
 
@@ -100,7 +101,7 @@ class WordsFragment : Fragment() {
                         .setBackgroundTint(backgroundColor)
                         .show()
                 }
-                binding.progressBarWords.visibility = View.GONE
+                binding.downloadProgress.root.visibility = View.GONE
             }
         })
     }
@@ -121,7 +122,7 @@ class WordsFragment : Fragment() {
                 word_LetterSoundDao.deleteAll()
                 wordDao.deleteAll()
 
-                for (wordGson in wordGsons) {
+                for ((wordGsonIndex, wordGson) in wordGsons.withIndex()) {
                     Log.i(javaClass.name, "wordGson.getId(): " + wordGson.id)
 
                     // Store the Word in the database
@@ -142,6 +143,10 @@ class WordsFragment : Fragment() {
                         word_LetterSoundDao.insert(word_LetterSound)
                         Log.i(this::class.simpleName, "Stored Word_LetterSound in database. word_LetterSound.Word_id: ${word_LetterSound.Word_id}, word_LetterSound.letterSounds_id: ${word_LetterSound.letterSounds_id}")
                     }
+
+                    activity?.runOnUiThread {
+                        binding.downloadProgress.showProgress(wordGsonIndex + 1, wordGsons.size)
+                    }
                 }
 
                 // Update the UI
@@ -151,7 +156,7 @@ class WordsFragment : Fragment() {
                     binding.textWords.text = getString(R.string.words_size, words.size)
                     Snackbar.make(binding.textWords, "words.size(): " + words.size, Snackbar.LENGTH_LONG)
                         .show()
-                    binding.progressBarWords.visibility = View.GONE
+                    binding.downloadProgress.root.visibility = View.GONE
                 }
             }
         })

@@ -6,6 +6,7 @@ import ai.elimu.content_provider.databinding.FragmentLettersBinding
 import ai.elimu.content_provider.rest.LettersService
 import ai.elimu.content_provider.room.GsonToRoomConverter
 import ai.elimu.content_provider.room.db.RoomDb
+import ai.elimu.content_provider.util.showProgress
 import ai.elimu.model.v2.gson.content.LetterGson
 import android.os.Bundle
 import android.util.Log
@@ -76,7 +77,7 @@ class LettersFragment : Fragment() {
                             .setBackgroundTint(ContextCompat.getColor(context, R.color.deep_orange_darken_4))
                             .show()
                     }
-                    binding.progressBarLetters.visibility = View.GONE
+                    binding.downloadProgress.root.visibility = View.GONE
                 }
             }
 
@@ -92,7 +93,7 @@ class LettersFragment : Fragment() {
                         .show()
                 }
 
-                binding.progressBarLetters.visibility = View.GONE
+                binding.downloadProgress.root.visibility = View.GONE
             }
         })
     }
@@ -110,7 +111,7 @@ class LettersFragment : Fragment() {
             // Empty the database table before downloading up-to-date content
             letterDao.deleteAll()
 
-            for (letterGson in letterGsons) {
+            for ((index, letterGson) in letterGsons.withIndex()) {
                 Log.i(TAG, "letterGson.getId(): " + letterGson.id)
 
                 // Store the Letter in the database
@@ -118,6 +119,10 @@ class LettersFragment : Fragment() {
                 letter.let {
                     letterDao.insert(letter)
                     Log.i(TAG, "Stored Letter in database with ID " + letter.id)
+                }
+
+                activity?.runOnUiThread {
+                    binding.downloadProgress.showProgress(index + 1, letterGsons.size)
                 }
             }
 
@@ -131,7 +136,7 @@ class LettersFragment : Fragment() {
                     "letters.size(): " + letters.size,
                     Snackbar.LENGTH_LONG
                 ).show()
-                binding.progressBarLetters.visibility = View.GONE
+                binding.downloadProgress.root.visibility = View.GONE
             }
         }
     }

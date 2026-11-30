@@ -9,6 +9,7 @@ import ai.elimu.content_provider.room.db.RoomDb
 import ai.elimu.content_provider.room.entity.Image_Word
 import ai.elimu.content_provider.util.FileHelper
 import ai.elimu.content_provider.util.MultimediaDownloader
+import ai.elimu.content_provider.util.showProgress
 import ai.elimu.model.v2.gson.content.ImageGson
 import android.os.Bundle
 import android.util.Log
@@ -86,7 +87,7 @@ class ImagesFragment : Fragment() {
                             .show()
                     }
 
-                    binding.progressBarImages.visibility = View.GONE
+                    binding.downloadProgress.root.visibility = View.GONE
                 }
             }
 
@@ -102,7 +103,7 @@ class ImagesFragment : Fragment() {
                         .show()
                 }
 
-                binding.progressBarImages.visibility = View.GONE
+                binding.downloadProgress.root.visibility = View.GONE
             }
         })
     }
@@ -122,7 +123,7 @@ class ImagesFragment : Fragment() {
             imageDao.deleteAll()
 
             // TODO: also delete corresponding image files (only those that are no longer used)
-            for (imageGson in imageGsons) {
+            for ((index, imageGson) in imageGsons.withIndex()) {
                 Log.i(TAG, "imageGson.getId(): " + imageGson.id)
 
                 val image = GsonToRoomConverter.getImage(imageGson)
@@ -176,6 +177,10 @@ class ImagesFragment : Fragment() {
                         "Stored Image_Word in database. Image_id: " + imageWord.Image_id + ", words_id: " + imageWord.words_id
                     )
                 }
+
+                withContext(Dispatchers.Main) {
+                    binding.downloadProgress.showProgress(index + 1, imageGsons.size)
+                }
             }
 
             // Update the UI
@@ -185,7 +190,7 @@ class ImagesFragment : Fragment() {
                 binding.textImages.text = getString(R.string.images_size, images.size)
                 Snackbar.make(binding.textImages, "images.size(): " + images.size, Snackbar.LENGTH_LONG)
                     .show()
-                binding.progressBarImages.visibility = View.GONE
+                binding.downloadProgress.root.visibility = View.GONE
             }
         }
     }

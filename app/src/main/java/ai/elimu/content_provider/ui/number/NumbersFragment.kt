@@ -6,6 +6,7 @@ import ai.elimu.content_provider.databinding.FragmentNumbersBinding
 import ai.elimu.content_provider.rest.NumbersService
 import ai.elimu.content_provider.room.GsonToRoomConverter.getNumber
 import ai.elimu.content_provider.room.db.RoomDb
+import ai.elimu.content_provider.util.showProgress
 import ai.elimu.model.v2.gson.content.NumberGson
 import android.os.Bundle
 import android.util.Log
@@ -70,7 +71,7 @@ class NumbersFragment : Fragment() {
                     if (numberGsons.isNotEmpty()) {
                         processResponseBody(numberGsons)
                     } else {
-                        binding.progressBarNumbers.visibility = View.GONE
+                        binding.downloadProgress.root.visibility = View.GONE
                         binding.textNumbers.text = getString(R.string.numbers_size, 0)
                     }
                 } else {
@@ -81,7 +82,7 @@ class NumbersFragment : Fragment() {
                             .show()
                     }
 
-                    binding.progressBarNumbers.visibility = View.GONE
+                    binding.downloadProgress.root.visibility = View.GONE
                 }
             }
 
@@ -97,7 +98,7 @@ class NumbersFragment : Fragment() {
                         .show()
                 }
 
-                binding.progressBarNumbers.visibility = View.GONE
+                binding.downloadProgress.root.visibility = View.GONE
             }
         })
     }
@@ -116,13 +117,17 @@ class NumbersFragment : Fragment() {
                 // Empty the database table before downloading up-to-date content
                 numberDao.deleteAll()
 
-                for (numberGson in numberGsons) {
+                for ((index, numberGson) in numberGsons.withIndex()) {
                     Log.i(javaClass.name, "numberGson.getId(): " + numberGson.id)
 
                     // Store the Number in the database
                     getNumber(numberGson)?.let { number ->
                         numberDao.insert(number)
                         Log.i(javaClass.name, "Stored Number in database with ID " + number.id)
+                    }
+
+                    activity?.runOnUiThread {
+                        binding.downloadProgress.showProgress(index + 1, numberGsons.size)
                     }
                 }
 
@@ -136,7 +141,7 @@ class NumbersFragment : Fragment() {
                         "numbers.size(): " + numbers.size,
                         Snackbar.LENGTH_LONG
                     ).show()
-                    binding.progressBarNumbers.visibility = View.GONE
+                    binding.downloadProgress.root.visibility = View.GONE
                 }
             }
         })
