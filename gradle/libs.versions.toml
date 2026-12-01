@@ -1,6 +1,5 @@
 [versions]
 elimuAppstore = "2.5.120"
-elimuModel = "model-2.1.4"
 commonsIo = "2.20.0"
 agp = "8.9.1"
 material = "1.13.0"
@@ -20,7 +19,6 @@ kotlin = "2.2.0"
 
 [libraries]
 elimu-appstore = { group = "ai.elimu", name = "appstore", version.ref = "elimuAppstore" }
-elimu-model = { group = "ai.elimu", name = "model", version.ref = "elimuModel" }
 commons-io = { group = "commons-io", name = "commons-io", version.ref = "commonsIo" }
 agp = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
