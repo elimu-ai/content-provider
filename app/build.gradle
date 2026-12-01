@@ -51,6 +51,7 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
 
     implementation(libs.elimu.appstore) // https://jitpack.io/#ai.elimu/appstore
+    implementation(libs.elimu.model) // https://jitpack.io/#ai.elimu/model
 
     implementation(libs.commons.io)
     implementation(libs.material)
