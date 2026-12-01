@@ -6,6 +6,7 @@ import ai.elimu.content_provider.databinding.FragmentSoundsBinding
 import ai.elimu.content_provider.rest.SoundsService
 import ai.elimu.content_provider.room.GsonToRoomConverter.getSound
 import ai.elimu.content_provider.room.db.RoomDb
+import ai.elimu.content_provider.room.entity.Sound_Viseme
 import ai.elimu.content_provider.util.showProgress
 import ai.elimu.model.v2.gson.content.SoundGson
 import android.os.Bundle
@@ -110,8 +111,10 @@ class SoundsFragment : Fragment() {
 
                 val roomDb = RoomDb.getDatabase(context)
                 val soundDao = roomDb.soundDao()
+                val soundVisemeDao = roomDb.sound_VisemeDao()
 
-                // Empty the database table before downloading up-to-date content
+                // Empty the database tables before downloading up-to-date content
+                soundVisemeDao.deleteAll()
                 soundDao.deleteAll()
 
                 for ((index, soundGson) in soundGsons.withIndex()) {
@@ -121,6 +124,22 @@ class SoundsFragment : Fragment() {
                     getSound(soundGson)?.let { sound ->
                         soundDao.insert(sound)
                         Log.i(javaClass.name, "Stored Sound in! database with ID " + sound.id)
+                    }
+
+                    // Store all the Sound's visemes in the database
+                    // Note: Gson yields null for a missing list, and for values unknown to this model version
+                    val visemes = soundGson.visemes?.filterNotNull().orEmpty()
+                    Log.i(javaClass.name, "visemes.size: " + visemes.size)
+                    for ((visemeIndex, viseme) in visemes.withIndex()) {
+                        val soundViseme = Sound_Viseme()
+                        soundViseme.Sound_id = soundGson.id
+                        soundViseme.visemes = viseme
+                        soundViseme.visemes_ORDER = visemeIndex
+                        soundVisemeDao.insert(soundViseme)
+                        Log.i(
+                            javaClass.name,
+                            "Stored Sound_Viseme in database. Sound_id: " + soundViseme.Sound_id + ", visemes: " + soundViseme.visemes
+                        )
                     }
 
                     activity?.runOnUiThread {
