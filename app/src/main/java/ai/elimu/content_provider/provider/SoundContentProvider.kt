@@ -91,6 +91,22 @@ class SoundContentProvider : ContentProvider() {
 
                 return cursor
             }
+            CODE_VISEMES_BY_SOUND_ID -> {
+                // Extract the Sound ID from the URI
+                val pathSegments = uri.pathSegments
+                Log.i(TAG, "pathSegments: $pathSegments")
+                val soundIdAsString = pathSegments[2]
+                val soundId = soundIdAsString.toLong()
+                Log.i(TAG, "soundId: $soundId")
+
+                // Get the Room Cursor
+                val cursor = roomDb.sound_VisemeDao().loadAllBySoundCursor(soundId)
+                Log.i(TAG, "cursor: $cursor")
+
+                cursor.setNotificationUri(context.contentResolver, uri)
+
+                return cursor
+            }
             else -> {
                 throw IllegalArgumentException("Unknown URI: $uri")
             }
@@ -150,6 +166,7 @@ class SoundContentProvider : ContentProvider() {
         private const val CODE_SOUND_ID = 2
 
         private const val CODE_SOUNDS_BY_LETTER_SOUND_ID = 3
+        private const val CODE_VISEMES_BY_SOUND_ID = 4
         private val MATCHER = UriMatcher(UriMatcher.NO_MATCH)
 
         init {
@@ -159,6 +176,11 @@ class SoundContentProvider : ContentProvider() {
                 AUTHORITY,
                 "$TABLE_SOUNDS/by-letter-sound-id/#",
                 CODE_SOUNDS_BY_LETTER_SOUND_ID
+            )
+            MATCHER.addURI(
+                AUTHORITY,
+                "visemes/by-sound-id/#",
+                CODE_VISEMES_BY_SOUND_ID
             )
         }
     }
