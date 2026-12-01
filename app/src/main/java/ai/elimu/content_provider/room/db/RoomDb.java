@@ -14,6 +14,7 @@ import ai.elimu.content_provider.room.dao.LetterSoundDao;
 import ai.elimu.content_provider.room.dao.LetterSoundLetterDao;
 import ai.elimu.content_provider.room.dao.LetterSoundSoundDao;
 import ai.elimu.content_provider.room.dao.SoundDao;
+import ai.elimu.content_provider.room.dao.SoundVisemeDao;
 import ai.elimu.content_provider.room.dao.EmojiDao;
 import ai.elimu.content_provider.room.dao.EmojiWordDao;
 import ai.elimu.content_provider.room.dao.ImageDao;
@@ -31,6 +32,7 @@ import ai.elimu.content_provider.room.entity.LetterSound;
 import ai.elimu.content_provider.room.entity.LetterSound_Letter;
 import ai.elimu.content_provider.room.entity.LetterSound_Sound;
 import ai.elimu.content_provider.room.entity.Sound;
+import ai.elimu.content_provider.room.entity.Sound_Viseme;
 import ai.elimu.content_provider.room.entity.Emoji;
 import ai.elimu.content_provider.room.entity.Emoji_Word;
 import ai.elimu.content_provider.room.entity.Image;
@@ -45,13 +47,14 @@ import ai.elimu.content_provider.room.entity.Video;
 import ai.elimu.content_provider.room.entity.Word;
 import ai.elimu.content_provider.room.entity.Word_LetterSound;
 
-@Database(version = 31, entities = {Letter.class, Sound.class, LetterSound.class, LetterSound_Letter.class, LetterSound_Sound.class, Word.class, Word_LetterSound.class, Number.class, Emoji.class, Emoji_Word.class, Image.class, Image_Word.class, StoryBook.class, StoryBookChapter.class, StoryBookParagraph.class, StoryBookParagraph_Word.class, Video.class})
+@Database(version = 32, entities = {Letter.class, Sound.class, Sound_Viseme.class, LetterSound.class, LetterSound_Letter.class, LetterSound_Sound.class, Word.class, Word_LetterSound.class, Number.class, Emoji.class, Emoji_Word.class, Image.class, Image_Word.class, StoryBook.class, StoryBookChapter.class, StoryBookParagraph.class, StoryBookParagraph_Word.class, Video.class})
 @TypeConverters({Converters.class})
 public abstract class RoomDb extends RoomDatabase {
 
     public abstract LetterDao letterDao();
 
     public abstract SoundDao soundDao();
+    public abstract SoundVisemeDao sound_VisemeDao();
 
     public abstract LetterSoundDao letterSoundDao();
     public abstract LetterSoundLetterDao letterSound_LetterDao();
@@ -112,7 +115,8 @@ public abstract class RoomDb extends RoomDatabase {
                                     MIGRATION_27_28,
                                     MIGRATION_28_29,
                                     MIGRATION_29_30,
-                                    MIGRATION_30_31
+                                    MIGRATION_30_31,
+                                    MIGRATION_31_32
                             )
                             .build();
                 }
@@ -414,6 +418,17 @@ public abstract class RoomDb extends RoomDatabase {
 
             String sql = "CREATE TABLE IF NOT EXISTS `Word_LetterSound` (`Word_id` INTEGER NOT NULL, `letterSounds_id` INTEGER NOT NULL, `letterSounds_ORDER` INTEGER NOT NULL, PRIMARY KEY(`Word_id`, `letterSounds_ORDER`))";
             Log.i(getClass().getSimpleName(), "migrate sql: ${sql}");
+            database.execSQL(sql);
+        }
+    };
+
+    private static final Migration MIGRATION_31_32 = new Migration(31, 32) {
+        @Override
+        public void migrate(SupportSQLiteDatabase database) {
+            Log.i(getClass().getSimpleName(), "migrate (31 --> 32)");
+
+            String sql = "CREATE TABLE IF NOT EXISTS `Sound_Viseme` (`Sound_id` INTEGER NOT NULL, `visemes` TEXT NOT NULL, `visemes_ORDER` INTEGER NOT NULL, PRIMARY KEY(`Sound_id`, `visemes_ORDER`))";
+            Log.i(getClass().getSimpleName(), "migrate sql: " + sql);
             database.execSQL(sql);
         }
     };
