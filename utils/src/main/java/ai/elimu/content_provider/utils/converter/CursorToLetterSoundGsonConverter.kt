@@ -87,7 +87,7 @@ object CursorToLetterSoundGsonConverter {
                 soundsCursor.moveToNext()
 
                 // Convert from Room to Gson
-                val soundGson = getSoundGson(soundsCursor)
+                val soundGson = getSoundGson(soundsCursor, context, contentProviderApplicationId)
                 soundGsons.add(soundGson)
 
                 isLast = soundsCursor.isLast
