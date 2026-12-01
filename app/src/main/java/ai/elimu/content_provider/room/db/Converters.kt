@@ -4,6 +4,7 @@ import ai.elimu.model.v2.enums.ReadingLevel
 import ai.elimu.model.v2.enums.content.ImageFormat
 import ai.elimu.model.v2.enums.content.VideoFormat
 import ai.elimu.model.v2.enums.content.WordType
+import ai.elimu.model.v2.enums.content.sound.Viseme
 import android.text.TextUtils
 import androidx.room.TypeConverter
 
@@ -84,5 +85,23 @@ object Converters {
             value = readingLevel.toString()
         }
         return value
+    }
+
+    @JvmStatic
+    @TypeConverter
+    fun toString(visemes: List<Viseme>?): String? {
+        if (visemes.isNullOrEmpty())
+            return null
+        return visemes.joinToString(",") { it.name }
+    }
+
+    @JvmStatic
+    @TypeConverter
+    fun fromString(value: String?): List<Viseme>? {
+        if (value.isNullOrBlank())
+            return null
+        return value.split(",")
+            .filter { it.isNotBlank() }
+            .map { Viseme.valueOf(it) }
     }
 }

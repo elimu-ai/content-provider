@@ -1,5 +1,6 @@
 package ai.elimu.content_provider.room.entity
 
+import ai.elimu.model.v2.enums.content.sound.Viseme
 import androidx.room.Entity
 
 /**
@@ -12,4 +13,7 @@ class Sound : Content() {
 
     @JvmField
     var diacritic: Boolean? = null
+
+    @JvmField
+    var visemes: List<Viseme>? = null
 }

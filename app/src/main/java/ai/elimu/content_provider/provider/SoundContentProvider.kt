@@ -109,6 +109,7 @@ class SoundContentProvider : ContentProvider() {
             putString("usage_count", Sound::usageCount.name)
             putString("value_ipa", Sound::valueIpa.name)
             putString("diacritic", Sound::diacritic.name)
+            putString("visemes", Sound::visemes.name)
         }
         return bundle
     }

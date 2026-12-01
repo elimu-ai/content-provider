@@ -58,6 +58,7 @@ object GsonToRoomConverter {
             // Sound
             sound.valueIpa = soundGson.valueIpa
             sound.diacritic = soundGson.diacritic
+            sound.visemes = soundGson.visemes
 
             return sound
         }
