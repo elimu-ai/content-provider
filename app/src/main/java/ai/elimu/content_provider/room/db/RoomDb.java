@@ -45,7 +45,7 @@ import ai.elimu.content_provider.room.entity.Video;
 import ai.elimu.content_provider.room.entity.Word;
 import ai.elimu.content_provider.room.entity.Word_LetterSound;
 
-@Database(version = 31, entities = {Letter.class, Sound.class, LetterSound.class, LetterSound_Letter.class, LetterSound_Sound.class, Word.class, Word_LetterSound.class, Number.class, Emoji.class, Emoji_Word.class, Image.class, Image_Word.class, StoryBook.class, StoryBookChapter.class, StoryBookParagraph.class, StoryBookParagraph_Word.class, Video.class})
+@Database(version = 32, entities = {Letter.class, Sound.class, LetterSound.class, LetterSound_Letter.class, LetterSound_Sound.class, Word.class, Word_LetterSound.class, Number.class, Emoji.class, Emoji_Word.class, Image.class, Image_Word.class, StoryBook.class, StoryBookChapter.class, StoryBookParagraph.class, StoryBookParagraph_Word.class, Video.class})
 @TypeConverters({Converters.class})
 public abstract class RoomDb extends RoomDatabase {
 
@@ -112,7 +112,8 @@ public abstract class RoomDb extends RoomDatabase {
                                     MIGRATION_27_28,
                                     MIGRATION_28_29,
                                     MIGRATION_29_30,
-                                    MIGRATION_30_31
+                                    MIGRATION_30_31,
+                                    MIGRATION_31_32
                             )
                             .build();
                 }
@@ -413,6 +414,17 @@ public abstract class RoomDb extends RoomDatabase {
             Log.i(getClass().getSimpleName(), "migrate (30 --> 31)");
 
             String sql = "CREATE TABLE IF NOT EXISTS `Word_LetterSound` (`Word_id` INTEGER NOT NULL, `letterSounds_id` INTEGER NOT NULL, `letterSounds_ORDER` INTEGER NOT NULL, PRIMARY KEY(`Word_id`, `letterSounds_ORDER`))";
+            Log.i(getClass().getSimpleName(), "migrate sql: ${sql}");
+            database.execSQL(sql);
+        }
+    };
+
+    private static final Migration MIGRATION_31_32 = new Migration(31, 32) {
+        @Override
+        public void migrate(SupportSQLiteDatabase database) {
+            Log.i(getClass().getSimpleName(), "migrate (31 --> 32)");
+
+            String sql = "ALTER TABLE Sound ADD COLUMN `visemes` TEXT";
             Log.i(getClass().getSimpleName(), "migrate sql: ${sql}");
             database.execSQL(sql);
         }
