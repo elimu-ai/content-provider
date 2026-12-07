@@ -249,6 +249,8 @@ object GsonToRoomConverter {
             // Video
             video.title = videoGson.title
             video.videoFormat = videoGson.videoFormat
+            video.literacySkills = videoGson.literacySkills
+            video.numeracySkills = videoGson.numeracySkills
 
             return video
         }

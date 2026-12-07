@@ -1,5 +1,7 @@
 package ai.elimu.content_provider.utils.converter
 
+import ai.elimu.model.v2.enums.content.LiteracySkill
+import ai.elimu.model.v2.enums.content.NumeracySkill
 import ai.elimu.model.v2.enums.content.VideoFormat
 import ai.elimu.model.v2.gson.content.VideoGson
 import android.database.Cursor
@@ -49,11 +51,43 @@ object CursorToVideoGsonConverter {
             throw IllegalArgumentException("Invalid video format: $videoFormatAsString", e)
         }
         Log.i(TAG, "videoFormat: $videoFormat")
+
+        // See Converters.kt
+        val columnLiteracySkills = cursor.getColumnIndex("literacySkills")
+        if (columnLiteracySkills == -1) {
+            throw IllegalArgumentException("Column 'literacySkills' not found in cursor")
+        }
+        val literacySkillsAsString = cursor.getString(columnLiteracySkills)
+        Log.i(TAG, "literacySkillsAsString: $literacySkillsAsString")
+        var literacySkills: Set<LiteracySkill>? = null
+        if (!literacySkillsAsString.isNullOrBlank()) {
+            literacySkills = literacySkillsAsString.split(",")
+                .filter { it.isNotBlank() }
+                .map { LiteracySkill.valueOf(it) }
+                .toSet()
+        }
+
+        val columnNumeracySkills = cursor.getColumnIndex("numeracySkills")
+        if (columnNumeracySkills == -1) {
+            throw IllegalArgumentException("Column 'numeracySkills' not found in cursor")
+        }
+        val numeracySkillsAsString = cursor.getString(columnNumeracySkills)
+        Log.i(TAG, "numeracySkillsAsString: $numeracySkillsAsString")
+        var numeracySkills: Set<NumeracySkill>? = null
+        if (!numeracySkillsAsString.isNullOrBlank()) {
+            numeracySkills = numeracySkillsAsString.split(",")
+                .filter { it.isNotBlank() }
+                .map { NumeracySkill.valueOf(it) }
+                .toSet()
+        }
+
         val video = VideoGson()
         video.id = id
         video.revisionNumber = revisionNumber
         video.title = title
         video.videoFormat = videoFormat
+        video.literacySkills = literacySkills
+        video.numeracySkills = numeracySkills
         return video
     }
 }
