@@ -1,5 +1,7 @@
 package ai.elimu.content_provider.room.entity
 
+import ai.elimu.model.v2.enums.content.LiteracySkill
+import ai.elimu.model.v2.enums.content.NumeracySkill
 import ai.elimu.model.v2.enums.content.VideoFormat
 import androidx.room.Entity
 
@@ -12,4 +14,10 @@ class Video : Content() {
     var title: String = ""
 
     lateinit var videoFormat: VideoFormat
+
+    @JvmField
+    var literacySkills: Set<LiteracySkill>? = null
+
+    @JvmField
+    var numeracySkills: Set<NumeracySkill>? = null
 }
