@@ -51,6 +51,11 @@
             android:enabled="true"
             android:exported="true" />
         <provider
+            android:name=".provider.NumberContentProvider"
+            android:authorities="${applicationId}.provider.number_provider"
+            android:enabled="true"
+            android:exported="true" />
+        <provider
             android:name=".provider.EmojiContentProvider"
             android:authorities="${applicationId}.provider.emoji_provider"
             android:enabled="true"

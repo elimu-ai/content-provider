@@ -6,6 +6,7 @@ import ai.elimu.content_provider.utils.converter.CursorToEmojiGsonConverter
 import ai.elimu.content_provider.utils.converter.CursorToImageGsonConverter
 import ai.elimu.content_provider.utils.converter.CursorToLetterGsonConverter
 import ai.elimu.content_provider.utils.converter.CursorToLetterSoundGsonConverter
+import ai.elimu.content_provider.utils.converter.CursorToNumberGsonConverter
 import ai.elimu.content_provider.utils.converter.CursorToStoryBookChapterGsonConverter
 import ai.elimu.content_provider.utils.converter.CursorToStoryBookGsonConverter
 import ai.elimu.content_provider.utils.converter.CursorToVideoGsonConverter
@@ -14,6 +15,7 @@ import ai.elimu.model.v2.gson.content.EmojiGson
 import ai.elimu.model.v2.gson.content.ImageGson
 import ai.elimu.model.v2.gson.content.LetterGson
 import ai.elimu.model.v2.gson.content.LetterSoundGson
+import ai.elimu.model.v2.gson.content.NumberGson
 import ai.elimu.model.v2.gson.content.StoryBookChapterGson
 import ai.elimu.model.v2.gson.content.StoryBookGson
 import ai.elimu.model.v2.gson.content.StoryBookParagraphGson
@@ -121,6 +123,44 @@ object ContentProviderUtil {
         }
 
         return letterSoundGsons
+    }
+
+    /**
+     * Returns all numbers, ordered by their numeric value.
+     */
+    fun getAllNumberGsons(
+        context: Context,
+        contentProviderApplicationId: String
+    ): List<NumberGson> {
+        Log.i(TAG, "getAllNumberGsons")
+
+        val numberGsons: MutableList<NumberGson> = ArrayList()
+
+        val numbersUri =
+            "content://$contentProviderApplicationId.provider.number_provider/numbers".toUri()
+        Log.i(TAG, "numbersUri: $numbersUri")
+
+        val numbersCursor = context.contentResolver.query(numbersUri, null, null, null, null)
+        Log.i(TAG, "numbersCursor: $numbersCursor")
+
+        if (numbersCursor == null) {
+            Log.e(TAG, "numbersCursor == null")
+            Toast.makeText(context, "numbersCursor == null", Toast.LENGTH_LONG).show()
+        } else {
+            Log.i(TAG, "numbersCursor.getCount(): ${numbersCursor.count}")
+
+            numbersCursor.use {
+                while (it.moveToNext()) {
+                    // Convert from Cursor to Gson
+                    val numberGson = CursorToNumberGsonConverter.getNumberGson(it)
+                    numberGsons.add(numberGson)
+                }
+            }
+            Log.i(TAG, "numbersCursor.isClosed(): ${numbersCursor.isClosed}")
+        }
+        Log.i(TAG, "numberGsons.size(): ${numberGsons.size}")
+
+        return numberGsons
     }
 
     /**
