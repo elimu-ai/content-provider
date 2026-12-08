@@ -16,7 +16,7 @@ android {
         minSdkVersion 29
         targetSdkVersion 36
         versionCode 1004099
-        versionName "1.4.99-SNAPSHOT"
+        versionName "1.4.99"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         javaCompileOptions {
             annotationProcessorOptions {
