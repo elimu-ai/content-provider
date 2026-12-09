@@ -16,6 +16,9 @@ class Video : Content() {
     lateinit var videoFormat: VideoFormat
 
     @JvmField
+    var posterImageId: Long = 0
+
+    @JvmField
     var literacySkills: Set<LiteracySkill>? = null
 
     @JvmField
