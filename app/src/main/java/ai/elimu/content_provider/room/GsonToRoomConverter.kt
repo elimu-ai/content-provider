@@ -249,6 +249,9 @@ object GsonToRoomConverter {
             // Video
             video.title = videoGson.title
             video.videoFormat = videoGson.videoFormat
+            if (videoGson.posterImage != null) {
+                video.posterImageId = videoGson.posterImage.id
+            }
             video.literacySkills = videoGson.literacySkills
             video.numeracySkills = videoGson.numeracySkills
 

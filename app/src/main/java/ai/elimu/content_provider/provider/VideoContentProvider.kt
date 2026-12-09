@@ -118,6 +118,7 @@ class VideoContentProvider : ContentProvider() {
             putString("usage_count", Video::usageCount.name)
             putString("title", Video::title.name)
             putString("video_format", Video::videoFormat.name)
+            putString("poster_image_id", Video::posterImageId.name)
             putString("literacy_skills", Video::literacySkills.name)
             putString("numeracy_skills", Video::numeracySkills.name)
         }

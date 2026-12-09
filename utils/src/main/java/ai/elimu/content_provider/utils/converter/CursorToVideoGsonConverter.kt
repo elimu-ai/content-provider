@@ -3,6 +3,7 @@ package ai.elimu.content_provider.utils.converter
 import ai.elimu.model.v2.enums.content.LiteracySkill
 import ai.elimu.model.v2.enums.content.NumeracySkill
 import ai.elimu.model.v2.enums.content.VideoFormat
+import ai.elimu.model.v2.gson.content.ImageGson
 import ai.elimu.model.v2.gson.content.VideoGson
 import android.database.Cursor
 import android.util.Log
@@ -52,6 +53,15 @@ object CursorToVideoGsonConverter {
         }
         Log.i(TAG, "videoFormat: $videoFormat")
 
+        val columnPosterImageId = cursor.getColumnIndex("posterImageId")
+        if (columnPosterImageId == -1) {
+            throw IllegalArgumentException("Column 'posterImageId' not found in cursor")
+        }
+        val posterImageId = cursor.getLong(columnPosterImageId)
+        Log.i(TAG, "posterImageId: ${posterImageId}")
+        val posterImage = ImageGson()
+        posterImage.id = posterImageId
+
         // See Converters.kt
         val columnLiteracySkills = cursor.getColumnIndex("literacySkills")
         if (columnLiteracySkills == -1) {
@@ -86,6 +96,7 @@ object CursorToVideoGsonConverter {
         video.revisionNumber = revisionNumber
         video.title = title
         video.videoFormat = videoFormat
+        video.posterImage = posterImage
         video.literacySkills = literacySkills
         video.numeracySkills = numeracySkills
         return video
