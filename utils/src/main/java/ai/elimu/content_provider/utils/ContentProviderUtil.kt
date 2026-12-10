@@ -12,6 +12,7 @@ import ai.elimu.content_provider.utils.converter.CursorToStoryBookGsonConverter
 import ai.elimu.content_provider.utils.converter.CursorToVideoGsonConverter
 import ai.elimu.content_provider.utils.converter.CursorToWordGsonConverter
 import ai.elimu.model.v2.enums.content.LiteracySkill
+import ai.elimu.model.v2.enums.content.NumeracySkill
 import ai.elimu.model.v2.gson.content.EmojiGson
 import ai.elimu.model.v2.gson.content.ImageGson
 import ai.elimu.model.v2.gson.content.LetterGson
@@ -775,5 +776,19 @@ object ContentProviderUtil {
 
         return getAllVideoGsons(context, contentProviderApplicationId)
             .filter { it.literacySkills?.contains(literacySkill) == true }
+    }
+
+    /**
+     * Returns the videos that teach the given numeracy skill.
+     */
+    suspend fun getVideoGsonsByNumeracySkill(
+        context: Context,
+        contentProviderApplicationId: String,
+        numeracySkill: NumeracySkill
+    ): List<VideoGson> {
+        Log.i(TAG, "getVideoGsonsByNumeracySkill: $numeracySkill")
+
+        return getAllVideoGsons(context, contentProviderApplicationId)
+            .filter { it.numeracySkills?.contains(numeracySkill) == true }
     }
 }
