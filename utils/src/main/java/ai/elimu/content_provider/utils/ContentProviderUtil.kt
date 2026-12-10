@@ -11,6 +11,7 @@ import ai.elimu.content_provider.utils.converter.CursorToStoryBookChapterGsonCon
 import ai.elimu.content_provider.utils.converter.CursorToStoryBookGsonConverter
 import ai.elimu.content_provider.utils.converter.CursorToVideoGsonConverter
 import ai.elimu.content_provider.utils.converter.CursorToWordGsonConverter
+import ai.elimu.model.v2.enums.content.LiteracySkill
 import ai.elimu.model.v2.gson.content.EmojiGson
 import ai.elimu.model.v2.gson.content.ImageGson
 import ai.elimu.model.v2.gson.content.LetterGson
@@ -760,5 +761,19 @@ object ContentProviderUtil {
         Log.i(ContentProviderUtil::class.java.name, "videoGsons.size(): " + videoGsons.size)
 
         return videoGsons
+    }
+
+    /**
+     * Returns the videos that teach the given literacy skill.
+     */
+    suspend fun getVideoGsonsByLiteracySkill(
+        context: Context,
+        contentProviderApplicationId: String,
+        literacySkill: LiteracySkill
+    ): List<VideoGson> {
+        Log.i(TAG, "getVideoGsonsByLiteracySkill: $literacySkill")
+
+        return getAllVideoGsons(context, contentProviderApplicationId)
+            .filter { it.literacySkills?.contains(literacySkill) == true }
     }
 }
