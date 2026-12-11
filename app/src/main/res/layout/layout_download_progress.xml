@@ -14,6 +14,7 @@
         android:layout_marginBottom="8dp"
         android:indeterminate="true"
         android:max="100"
+        app:trackColor="@color/deep_purple_lighten_4"
         app:trackCornerRadius="8dp"
         app:trackThickness="16dp" />
 
