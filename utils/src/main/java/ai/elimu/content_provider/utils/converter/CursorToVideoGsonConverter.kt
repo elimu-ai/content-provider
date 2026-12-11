@@ -62,6 +62,11 @@ object CursorToVideoGsonConverter {
         val posterImage = ImageGson()
         posterImage.id = posterImageId
 
+        // Optional, since older versions of the Content Provider don't have this column
+        val columnSubtitles = cursor.getColumnIndex("subtitles")
+        val subtitles = if (columnSubtitles == -1) null else cursor.getString(columnSubtitles)
+        Log.i(TAG, "subtitles length: ${subtitles?.length}")
+
         // See Converters.kt
         val columnLiteracySkills = cursor.getColumnIndex("literacySkills")
         if (columnLiteracySkills == -1) {
@@ -97,6 +102,7 @@ object CursorToVideoGsonConverter {
         video.title = title
         video.videoFormat = videoFormat
         video.posterImage = posterImage
+        video.subtitles = subtitles
         video.literacySkills = literacySkills
         video.numeracySkills = numeracySkills
         return video

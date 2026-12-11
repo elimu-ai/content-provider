@@ -18,6 +18,12 @@ class Video : Content() {
     @JvmField
     var posterImageId: Long = 0
 
+    /**
+     * The content of a WebVTT file. See https://www.w3.org/TR/webvtt1/
+     */
+    @JvmField
+    var subtitles: String? = null
+
     @JvmField
     var literacySkills: Set<LiteracySkill>? = null
 
