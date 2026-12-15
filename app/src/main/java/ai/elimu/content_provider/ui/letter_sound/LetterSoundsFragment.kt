@@ -8,6 +8,7 @@ import ai.elimu.content_provider.room.GsonToRoomConverter
 import ai.elimu.content_provider.room.db.RoomDb
 import ai.elimu.content_provider.room.entity.LetterSound_Letter
 import ai.elimu.content_provider.room.entity.LetterSound_Sound
+import ai.elimu.content_provider.util.showProgress
 import ai.elimu.model.v2.gson.content.LetterSoundGson
 import android.os.Bundle
 import android.util.Log
@@ -73,7 +74,7 @@ class LetterSoundsFragment : Fragment() {
                     if (letterSoundGsons.isNotEmpty()) {
                         processResponseBody(letterSoundGsons)
                     } else {
-                        binding.progressBarLetterSounds.visibility = View.GONE
+                        binding.downloadProgress.root.visibility = View.GONE
                         binding.textLetterSounds.text =
                             getString(R.string.lettersounds_size, 0)
                     }
@@ -85,7 +86,7 @@ class LetterSoundsFragment : Fragment() {
                             .show()
                     }
 
-                    binding.progressBarLetterSounds.visibility = View.GONE
+                    binding.downloadProgress.root.visibility = View.GONE
                 }
             }
 
@@ -101,7 +102,7 @@ class LetterSoundsFragment : Fragment() {
                         .show()
                 }
 
-                binding.progressBarLetterSounds.visibility = View.GONE
+                binding.downloadProgress.root.visibility = View.GONE
             }
         })
     }
@@ -123,7 +124,7 @@ class LetterSoundsFragment : Fragment() {
             letterSoundSoundDao.deleteAll()
             letterSoundDao.deleteAll()
 
-            for (letterSoundGson in letterSoundGsons) {
+            for ((letterSoundGsonIndex, letterSoundGson) in letterSoundGsons.withIndex()) {
                 Log.i(TAG, "letterSoundGson.getId(): " + letterSoundGson.id)
 
                 // Store the LetterSound in the database
@@ -167,6 +168,10 @@ class LetterSoundsFragment : Fragment() {
                         "Stored LetterSound_Sound in database. LetterSound_id: " + letterSoundSound.LetterSound_id + ", sounds_id: " + letterSoundSound.sounds_id
                     )
                 }
+
+                activity?.runOnUiThread {
+                    binding.downloadProgress.showProgress(letterSoundGsonIndex + 1, letterSoundGsons.size)
+                }
             }
 
             // Update the UI
@@ -180,7 +185,7 @@ class LetterSoundsFragment : Fragment() {
                     "letterSounds.size(): " + letterSounds.size,
                     Snackbar.LENGTH_LONG
                 ).show()
-                binding.progressBarLetterSounds.visibility = View.GONE
+                binding.downloadProgress.root.visibility = View.GONE
             }
         }
     }

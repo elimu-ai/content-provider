@@ -6,6 +6,7 @@ import ai.elimu.content_provider.databinding.FragmentSoundsBinding
 import ai.elimu.content_provider.rest.SoundsService
 import ai.elimu.content_provider.room.GsonToRoomConverter.getSound
 import ai.elimu.content_provider.room.db.RoomDb
+import ai.elimu.content_provider.util.showProgress
 import ai.elimu.model.v2.gson.content.SoundGson
 import android.os.Bundle
 import android.util.Log
@@ -78,7 +79,7 @@ class SoundsFragment : Fragment() {
                             .show()
                     }
 
-                    binding.progressBarSounds.visibility = View.GONE
+                    binding.downloadProgress.root.visibility = View.GONE
                 }
             }
 
@@ -94,7 +95,7 @@ class SoundsFragment : Fragment() {
                         .show()
                 }
 
-                binding.progressBarSounds.visibility = View.GONE
+                binding.downloadProgress.root.visibility = View.GONE
             }
         })
     }
@@ -113,13 +114,17 @@ class SoundsFragment : Fragment() {
                 // Empty the database table before downloading up-to-date content
                 soundDao.deleteAll()
 
-                for (soundGson in soundGsons) {
+                for ((index, soundGson) in soundGsons.withIndex()) {
                     Log.i(javaClass.name, "soundGson.getId(): " + soundGson.id)
 
                     // Store the Sound in the database
                     getSound(soundGson)?.let { sound ->
                         soundDao.insert(sound)
                         Log.i(javaClass.name, "Stored Sound in! database with ID " + sound.id)
+                    }
+
+                    activity?.runOnUiThread {
+                        binding.downloadProgress.showProgress(index + 1, soundGsons.size)
                     }
                 }
 
@@ -130,7 +135,7 @@ class SoundsFragment : Fragment() {
                     binding.textSounds.text = getString(R.string.sounds_size, sounds.size)
                     Snackbar.make(binding.textSounds, "sounds.size(): " + sounds.size, Snackbar.LENGTH_LONG)
                         .show()
-                    binding.progressBarSounds.visibility = View.GONE
+                    binding.downloadProgress.root.visibility = View.GONE
                 }
             }
         })

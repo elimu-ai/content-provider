@@ -58,6 +58,7 @@ object GsonToRoomConverter {
             // Sound
             sound.valueIpa = soundGson.valueIpa
             sound.diacritic = soundGson.diacritic
+            sound.visemes = soundGson.visemes
 
             return sound
         }
@@ -248,6 +249,12 @@ object GsonToRoomConverter {
             // Video
             video.title = videoGson.title
             video.videoFormat = videoGson.videoFormat
+            if (videoGson.posterImage != null) {
+                video.posterImageId = videoGson.posterImage.id
+            }
+            video.subtitles = videoGson.subtitles
+            video.literacySkills = videoGson.literacySkills
+            video.numeracySkills = videoGson.numeracySkills
 
             return video
         }

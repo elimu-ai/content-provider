@@ -1,19 +1,21 @@
 package ai.elimu.content_provider.utils
 
-import ai.elimu.analytics.utils.EventProviderUtil
-import ai.elimu.analytics.utils.logic.MasteryHelper
 import ai.elimu.content_provider.utils.converter.CursorToEmojiGsonConverter
 import ai.elimu.content_provider.utils.converter.CursorToImageGsonConverter
 import ai.elimu.content_provider.utils.converter.CursorToLetterGsonConverter
 import ai.elimu.content_provider.utils.converter.CursorToLetterSoundGsonConverter
+import ai.elimu.content_provider.utils.converter.CursorToNumberGsonConverter
 import ai.elimu.content_provider.utils.converter.CursorToStoryBookChapterGsonConverter
 import ai.elimu.content_provider.utils.converter.CursorToStoryBookGsonConverter
 import ai.elimu.content_provider.utils.converter.CursorToVideoGsonConverter
 import ai.elimu.content_provider.utils.converter.CursorToWordGsonConverter
+import ai.elimu.model.v2.enums.content.LiteracySkill
+import ai.elimu.model.v2.enums.content.NumeracySkill
 import ai.elimu.model.v2.gson.content.EmojiGson
 import ai.elimu.model.v2.gson.content.ImageGson
 import ai.elimu.model.v2.gson.content.LetterGson
 import ai.elimu.model.v2.gson.content.LetterSoundGson
+import ai.elimu.model.v2.gson.content.NumberGson
 import ai.elimu.model.v2.gson.content.StoryBookChapterGson
 import ai.elimu.model.v2.gson.content.StoryBookGson
 import ai.elimu.model.v2.gson.content.StoryBookParagraphGson
@@ -34,7 +36,7 @@ object ContentProviderUtil {
      * This method is only meant to be used for testing purposes during development. For production,
      * use [.getAvailableLetterGsons] instead.
      */
-    @Deprecated("")
+    @Deprecated("Use getAllLetterSoundGsons instead")
     fun getAllLetterGsons(
         context: Context,
         contentProviderApplicationId: String
@@ -124,52 +126,41 @@ object ContentProviderUtil {
     }
 
     /**
-     * Returns a list of words currently available to the student.
-     *
-     *
-     * If the student has not yet mastered any words, only the first word will be returned.
-     *
-     *
-     * If the student has already mastered one or more words, those will be returned, plus one
-     * additional word to be mastered next.
+     * Returns all numbers, ordered by their numeric value.
      */
-    fun getAvailableWordGsons(
+    fun getAllNumberGsons(
         context: Context,
-        contentProviderApplicationId: String,
-        analyticsApplicationId: String
-    ): List<WordGson> {
-        Log.i(TAG, "getAvailableWordGsons")
+        contentProviderApplicationId: String
+    ): List<NumberGson> {
+        Log.i(TAG, "getAllNumberGsons")
 
-        val wordGsons: MutableList<WordGson> = ArrayList()
+        val numberGsons: MutableList<NumberGson> = ArrayList()
 
-        val allWordGsons = getAllWordGsons(context, contentProviderApplicationId)
-        Log.i(TAG, "allWordGsons.size(): " + allWordGsons.size)
-        for (wordGson in allWordGsons) {
-            Log.i(
-                TAG,
-                "wordGson.getText(): \"" + wordGson.text + "\""
-            )
-            val wordAssessmentEventGsons = EventProviderUtil.getWordAssessmentEventGsonsByWord(
-                wordGson = wordGson,
-                context = context,
-                analyticsApplicationId = analyticsApplicationId
-            )
-            Log.i(
-                TAG,
-                "wordAssessmentEventGsons.size(): " + wordAssessmentEventGsons.size
-            )
-            val isWordMastered = MasteryHelper.isWordMastered(wordAssessmentEventGsons)
-            Log.i(
-                TAG,
-                "isWordMastered: $isWordMastered"
-            )
-            wordGsons.add(wordGson)
-            if (!isWordMastered) {
-                break
+        val numbersUri =
+            "content://$contentProviderApplicationId.provider.number_provider/numbers".toUri()
+        Log.i(TAG, "numbersUri: $numbersUri")
+
+        val numbersCursor = context.contentResolver.query(numbersUri, null, null, null, null)
+        Log.i(TAG, "numbersCursor: $numbersCursor")
+
+        if (numbersCursor == null) {
+            Log.e(TAG, "numbersCursor == null")
+            Toast.makeText(context, "numbersCursor == null", Toast.LENGTH_LONG).show()
+        } else {
+            Log.i(TAG, "numbersCursor.getCount(): ${numbersCursor.count}")
+
+            numbersCursor.use {
+                while (it.moveToNext()) {
+                    // Convert from Cursor to Gson
+                    val numberGson = CursorToNumberGsonConverter.getNumberGson(it)
+                    numberGsons.add(numberGson)
+                }
             }
+            Log.i(TAG, "numbersCursor.isClosed(): ${numbersCursor.isClosed}")
         }
+        Log.i(TAG, "numberGsons.size(): ${numberGsons.size}")
 
-        return wordGsons
+        return numberGsons
     }
 
     /**
@@ -352,6 +343,133 @@ object ContentProviderUtil {
         Log.i(TAG, "imageGson: $imageGson")
 
         return imageGson
+    }
+
+    fun getAllImageGsons(
+        context: Context,
+        contentProviderApplicationId: String
+    ): List<ImageGson> {
+        Log.i(TAG, "getAllImageGsons")
+
+        val imageGsons: MutableList<ImageGson> = ArrayList()
+
+        val imagesUri =
+            "content://$contentProviderApplicationId.provider.image_provider/images".toUri()
+        Log.i(TAG, "imagesUri: $imagesUri")
+
+        val imagesCursor = context.contentResolver.query(imagesUri, null, null, null, null)
+        Log.i(TAG, "imagesCursor: $imagesCursor")
+
+        if (imagesCursor == null) {
+            Log.e(TAG, "imagesCursor == null")
+            Toast.makeText(context, "imagesCursor == null", Toast.LENGTH_LONG).show()
+        } else {
+            Log.i(TAG, "imagesCursor.getCount(): ${imagesCursor.count}")
+
+            if (imagesCursor.count == 0) {
+                Log.e(TAG, "imagesCursor.getCount() == 0")
+            } else {
+                var isLast = false
+                while (!isLast) {
+                    imagesCursor.moveToNext()
+
+                    // Convert from Cursor to Gson
+                    val imageGson = CursorToImageGsonConverter.getImageGson(imagesCursor)
+                    imageGsons.add(imageGson)
+
+                    isLast = imagesCursor.isLast
+                }
+
+                imagesCursor.close()
+                Log.i(TAG, "imagesCursor.isClosed(): ${imagesCursor.isClosed}")
+            }
+        }
+        Log.i(TAG, "imageGsons.size(): ${imageGsons.size}")
+
+        return imageGsons
+    }
+
+    /**
+     * Returns the images labelled with the given word, e.g. images of a cat for the word "cat".
+     *
+     * Matches are looked up in the `Image_Word` table. Returns an empty list if no images are
+     * labelled with the word.
+     */
+    fun getImageGsons(
+        wordId: Long,
+        context: Context,
+        contentProviderApplicationId: String
+    ): List<ImageGson> {
+        Log.i(TAG, "getImageGsons")
+
+        val imageGsons: MutableList<ImageGson> = ArrayList()
+
+        val imagesUri =
+            "content://$contentProviderApplicationId.provider.image_provider/images/by-word-label-id/$wordId".toUri()
+        Log.i(TAG, "imagesUri: $imagesUri")
+
+        val imagesCursor = context.contentResolver.query(imagesUri, null, null, null, null)
+        Log.i(TAG, "imagesCursor: $imagesCursor")
+
+        if (imagesCursor == null) {
+            Log.e(TAG, "imagesCursor == null")
+            Toast.makeText(context, "imagesCursor == null", Toast.LENGTH_LONG).show()
+        } else {
+            Log.i(TAG, "imagesCursor.getCount(): ${imagesCursor.count}")
+
+            imagesCursor.use {
+                while (it.moveToNext()) {
+                    // Convert from Cursor to Gson
+                    val imageGson = CursorToImageGsonConverter.getImageGson(it)
+                    imageGsons.add(imageGson)
+                }
+            }
+            Log.i(TAG, "imagesCursor.isClosed(): ${imagesCursor.isClosed}")
+        }
+        Log.i(TAG, "imageGsons.size(): ${imageGsons.size}")
+
+        return imageGsons
+    }
+
+    /**
+     * Returns the words (labels) of the given image, e.g. the word "cat" for an image of a cat.
+     *
+     * Returns an empty list if the image has no words.
+     */
+    fun getImageWordGsons(
+        imageId: Long,
+        context: Context,
+        contentProviderApplicationId: String
+    ): List<WordGson> {
+        Log.i(TAG, "getImageWordGsons")
+
+        val wordGsons: MutableList<WordGson> = ArrayList()
+
+        val imageWordsUri =
+            "content://$contentProviderApplicationId.provider.image_word_provider/image_words/by-image-id/$imageId".toUri()
+        Log.i(TAG, "imageWordsUri: $imageWordsUri")
+
+        val imageWordsCursor = context.contentResolver.query(imageWordsUri, null, null, null, null)
+        Log.i(TAG, "imageWordsCursor: $imageWordsCursor")
+
+        if (imageWordsCursor == null) {
+            Log.e(TAG, "imageWordsCursor == null")
+            Toast.makeText(context, "imageWordsCursor == null", Toast.LENGTH_LONG).show()
+        } else {
+            Log.i(TAG, "imageWordsCursor.getCount(): ${imageWordsCursor.count}")
+
+            imageWordsCursor.use {
+                while (it.moveToNext()) {
+                    // Convert from Cursor to Gson
+                    val wordGson = CursorToWordGsonConverter.getWordGson(it)
+                    wordGsons.add(wordGson)
+                }
+            }
+            Log.i(TAG, "imageWordsCursor.isClosed(): ${imageWordsCursor.isClosed}")
+        }
+        Log.i(TAG, "wordGsons.size(): ${wordGsons.size}")
+
+        return wordGsons
     }
 
     fun getAllStoryBookGsons(
@@ -540,7 +658,7 @@ object ContentProviderUtil {
         return storyBookChapterGsons
     }
 
-    suspend fun getAllVideoGSONs(
+    suspend fun getAllVideoGsons(
         context: Context,
         contentProviderApplicationId: String
     ): List<VideoGson> {
@@ -593,5 +711,33 @@ object ContentProviderUtil {
         Log.i(ContentProviderUtil::class.java.name, "videoGsons.size(): " + videoGsons.size)
 
         return videoGsons
+    }
+
+    /**
+     * Returns the videos that teach the given literacy skill.
+     */
+    suspend fun getVideoGsonsByLiteracySkill(
+        context: Context,
+        contentProviderApplicationId: String,
+        literacySkill: LiteracySkill
+    ): List<VideoGson> {
+        Log.i(TAG, "getVideoGsonsByLiteracySkill: $literacySkill")
+
+        return getAllVideoGsons(context, contentProviderApplicationId)
+            .filter { it.literacySkills?.contains(literacySkill) == true }
+    }
+
+    /**
+     * Returns the videos that teach the given numeracy skill.
+     */
+    suspend fun getVideoGsonsByNumeracySkill(
+        context: Context,
+        contentProviderApplicationId: String,
+        numeracySkill: NumeracySkill
+    ): List<VideoGson> {
+        Log.i(TAG, "getVideoGsonsByNumeracySkill: $numeracySkill")
+
+        return getAllVideoGsons(context, contentProviderApplicationId)
+            .filter { it.numeracySkills?.contains(numeracySkill) == true }
     }
 }

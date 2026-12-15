@@ -8,6 +8,7 @@ import ai.elimu.content_provider.room.GsonToRoomConverter.getVideo
 import ai.elimu.content_provider.room.db.RoomDb
 import ai.elimu.content_provider.util.FileHelper.getVideoFile
 import ai.elimu.content_provider.util.MultimediaDownloader
+import ai.elimu.content_provider.util.showProgress
 import ai.elimu.model.v2.gson.content.VideoGson
 import android.os.Bundle
 import android.util.Log
@@ -82,7 +83,7 @@ class VideosFragment : Fragment() {
                             .show()
                     }
 
-                    binding.progressBarVideos.visibility = View.GONE
+                    binding.downloadProgress.root.visibility = View.GONE
                 }
             }
 
@@ -98,7 +99,7 @@ class VideosFragment : Fragment() {
                         .show()
                 }
 
-                binding.progressBarVideos.visibility = View.GONE
+                binding.downloadProgress.root.visibility = View.GONE
             }
         })
     }
@@ -121,7 +122,7 @@ class VideosFragment : Fragment() {
                 videoDao.deleteAll()
 
                 // TODO: also delete corresponding video files (only those that are no longer used)
-                for (videoGson in videoGsons) {
+                for ((index, videoGson) in videoGsons.withIndex()) {
                     Log.i(javaClass.name, "videoGson.getId(): " + videoGson.id)
 
                     val video = getVideo(videoGson)
@@ -170,6 +171,10 @@ class VideosFragment : Fragment() {
 //                        video_WordDao.insert(video_Word);
 //                        Log.i(getClass().getName(), "Stored Video_Word in database. Video_id: " + video_Word.getVideo_id() + ", words_id: " + video_Word.getWords_id());
 //                    }
+
+                    activity?.runOnUiThread {
+                        binding.downloadProgress.showProgress(index + 1, videoGsons.size)
+                    }
                 }
 
                 // Update the UI
@@ -179,7 +184,7 @@ class VideosFragment : Fragment() {
                     binding.textVideos.text = getString(R.string.videos_size, videos.size)
                     Snackbar.make(binding.textVideos, "videos.size(): " + videos.size, Snackbar.LENGTH_LONG)
                         .show()
-                    binding.progressBarVideos.visibility = View.GONE
+                    binding.downloadProgress.root.visibility = View.GONE
                 }
             }
         })

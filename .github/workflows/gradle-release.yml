@@ -82,6 +82,22 @@ jobs:
     outputs:
       tagName: ${{ steps.get_version_name.outputs.version_name }}
 
+  trigger_jitpack:
+    needs: create_git_tag
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger JitPack build
+        env:
+          TAG: ${{ needs.create_git_tag.outputs.tagName }}
+        run: |
+          echo "TAG=$TAG"
+          echo "Wait 30 seconds..."
+          sleep 30
+          echo "Requesting URL https://jitpack.io/ai/elimu/content-provider/${TAG}/content-provider-${TAG}.pom"
+          # A single request is enough to trigger the JitPack build.
+          # No need to wait for the build to complete, so use a short timeout and don't fail the job.
+          curl -s -m 10 -o /dev/null -w "HTTP status: %{http_code}\n" "https://jitpack.io/ai/elimu/content-provider/${TAG}/content-provider-${TAG}.pom" || echo "Request ended without a response (expected if JitPack is still building). Moving on."
+
   release_apk:
     needs: create_git_tag
     runs-on: ubuntu-latest
@@ -132,6 +148,7 @@ jobs:
         uses: softprops/action-gh-release@v3.0.3
         with:
           tag_name: '${{ needs.create_git_tag.outputs.tagName }}'
+          generate_release_notes: true
           files: |
             app/build/outputs/apk/release/ai.elimu.content_provider-${{ needs.create_git_tag.outputs.tagName }}.apk
             app/build/outputs/apk/release/ai.elimu.content_provider-${{ needs.create_git_tag.outputs.tagName }}.apk.md5
@@ -151,6 +168,7 @@ jobs:
   notify_webapp_api:
     needs: [ create_git_tag, release_apk ]
     strategy:
+      max-parallel: 1
       matrix:
         language_code: [ eng, hin, tgl, tha, vie ]
     runs-on: ubuntu-latest

@@ -2,8 +2,11 @@ package ai.elimu.content_provider.room.db
 
 import ai.elimu.model.v2.enums.ReadingLevel
 import ai.elimu.model.v2.enums.content.ImageFormat
+import ai.elimu.model.v2.enums.content.LiteracySkill
+import ai.elimu.model.v2.enums.content.NumeracySkill
 import ai.elimu.model.v2.enums.content.VideoFormat
 import ai.elimu.model.v2.enums.content.WordType
+import ai.elimu.model.v2.enums.content.sound.Viseme
 import android.text.TextUtils
 import androidx.room.TypeConverter
 
@@ -84,5 +87,61 @@ object Converters {
             value = readingLevel.toString()
         }
         return value
+    }
+
+    @JvmStatic
+    @TypeConverter
+    fun toString(visemes: List<Viseme>?): String? {
+        if (visemes.isNullOrEmpty())
+            return null
+        return visemes.joinToString(",") { it.name }
+    }
+
+    @JvmStatic
+    @TypeConverter
+    fun fromString(value: String?): List<Viseme>? {
+        if (value.isNullOrBlank())
+            return null
+        return value.split(",")
+            .filter { it.isNotBlank() }
+            .map { Viseme.valueOf(it) }
+    }
+
+    @JvmStatic
+    @TypeConverter
+    fun fromLiteracySkills(literacySkills: Set<LiteracySkill>?): String? {
+        if (literacySkills.isNullOrEmpty())
+            return null
+        return literacySkills.joinToString(",") { it.name }
+    }
+
+    @JvmStatic
+    @TypeConverter
+    fun toLiteracySkills(value: String?): Set<LiteracySkill>? {
+        if (value.isNullOrBlank())
+            return null
+        return value.split(",")
+            .filter { it.isNotBlank() }
+            .map { LiteracySkill.valueOf(it) }
+            .toSet()
+    }
+
+    @JvmStatic
+    @TypeConverter
+    fun fromNumeracySkills(numeracySkills: Set<NumeracySkill>?): String? {
+        if (numeracySkills.isNullOrEmpty())
+            return null
+        return numeracySkills.joinToString(",") { it.name }
+    }
+
+    @JvmStatic
+    @TypeConverter
+    fun toNumeracySkills(value: String?): Set<NumeracySkill>? {
+        if (value.isNullOrBlank())
+            return null
+        return value.split(",")
+            .filter { it.isNotBlank() }
+            .map { NumeracySkill.valueOf(it) }
+            .toSet()
     }
 }

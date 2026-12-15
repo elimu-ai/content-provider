@@ -7,6 +7,7 @@ import ai.elimu.content_provider.rest.EmojisService
 import ai.elimu.content_provider.room.GsonToRoomConverter.getEmoji
 import ai.elimu.content_provider.room.db.RoomDb
 import ai.elimu.content_provider.room.entity.Emoji_Word
+import ai.elimu.content_provider.util.showProgress
 import ai.elimu.model.v2.gson.content.EmojiGson
 import android.os.Bundle
 import android.util.Log
@@ -76,7 +77,7 @@ class EmojisFragment : Fragment() {
                             .setBackgroundTint(ContextCompat.getColor(context, R.color.deep_orange_darken_4))
                             .show()
                     }
-                    binding.progressBarEmojis.visibility = View.GONE
+                    binding.downloadProgress.root.visibility = View.GONE
                 }
             }
 
@@ -91,7 +92,7 @@ class EmojisFragment : Fragment() {
                         .setBackgroundTint(ContextCompat.getColor(context, R.color.deep_orange_darken_4))
                         .show()
                 }
-                binding.progressBarEmojis.visibility = View.GONE
+                binding.downloadProgress.root.visibility = View.GONE
             }
         })
     }
@@ -111,7 +112,7 @@ class EmojisFragment : Fragment() {
             emojiWordDao.deleteAll()
             emojiDao.deleteAll()
 
-            for (emojiGson in emojiGsons) {
+            for ((index, emojiGson) in emojiGsons.withIndex()) {
                 Log.i(TAG, "emojiGson.getId(): " + emojiGson.id)
 
                 // Store the Emoji in the database
@@ -135,6 +136,10 @@ class EmojisFragment : Fragment() {
                         "Stored Emoji_Word in database. Emoji_id: " + emojiWord.Emoji_id + ", words_id: " + emojiWord.words_id
                     )
                 }
+
+                activity?.runOnUiThread {
+                    binding.downloadProgress.showProgress(index + 1, emojiGsons.size)
+                }
             }
 
             // Update the UI
@@ -148,7 +153,7 @@ class EmojisFragment : Fragment() {
                     Snackbar.LENGTH_LONG
                 )
                     .show()
-                binding.progressBarEmojis.visibility = View.GONE
+                binding.downloadProgress.root.visibility = View.GONE
             }
         }
     }

@@ -9,6 +9,7 @@ import ai.elimu.content_provider.room.GsonToRoomConverter.getStoryBookChapter
 import ai.elimu.content_provider.room.GsonToRoomConverter.getStoryBookParagraph
 import ai.elimu.content_provider.room.db.RoomDb
 import ai.elimu.content_provider.room.entity.StoryBookParagraph_Word
+import ai.elimu.content_provider.util.showProgress
 import ai.elimu.model.v2.gson.content.StoryBookGson
 import android.os.Bundle
 import android.util.Log
@@ -81,7 +82,7 @@ class StoryBooksFragment : Fragment() {
                             .show()
                     }
 
-                    binding.progressBarStorybooks.visibility = View.GONE
+                    binding.downloadProgress.root.visibility = View.GONE
                 }
             }
 
@@ -96,7 +97,7 @@ class StoryBooksFragment : Fragment() {
                         .setBackgroundTint(ContextCompat.getColor(context, R.color.deep_orange_darken_4))
                         .show()
                 }
-                binding.progressBarStorybooks.visibility = View.GONE
+                binding.downloadProgress.root.visibility = View.GONE
             }
         })
     }
@@ -120,7 +121,7 @@ class StoryBooksFragment : Fragment() {
             storyBookChapterDao.deleteAll()
             storyBookDao.deleteAll()
 
-            for (storyBookGson in storyBookGsons) {
+            for ((index, storyBookGson) in storyBookGsons.withIndex()) {
                 Log.i(TAG, "storyBookGson.getId(): " + storyBookGson.id)
 
                 // Store the StoryBook in the database
@@ -184,6 +185,10 @@ class StoryBooksFragment : Fragment() {
                         }
                     }
                 }
+
+                activity?.runOnUiThread {
+                    binding.downloadProgress.showProgress(index + 1, storyBookGsons.size)
+                }
             }
 
             // Update the UI
@@ -196,7 +201,7 @@ class StoryBooksFragment : Fragment() {
                     "storyBooks.size(): " + storyBooks.size,
                     Snackbar.LENGTH_LONG
                 ).show()
-                binding.progressBarStorybooks.visibility = View.GONE
+                binding.downloadProgress.root.visibility = View.GONE
             }
         }
     }
