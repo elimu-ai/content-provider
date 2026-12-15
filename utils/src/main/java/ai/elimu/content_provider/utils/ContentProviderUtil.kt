@@ -1,7 +1,5 @@
 package ai.elimu.content_provider.utils
 
-import ai.elimu.analytics.utils.EventProviderUtil
-import ai.elimu.analytics.utils.logic.MasteryHelper
 import ai.elimu.content_provider.utils.converter.CursorToEmojiGsonConverter
 import ai.elimu.content_provider.utils.converter.CursorToImageGsonConverter
 import ai.elimu.content_provider.utils.converter.CursorToLetterGsonConverter
@@ -163,55 +161,6 @@ object ContentProviderUtil {
         Log.i(TAG, "numberGsons.size(): ${numberGsons.size}")
 
         return numberGsons
-    }
-
-    /**
-     * Returns a list of words currently available to the student.
-     *
-     *
-     * If the student has not yet mastered any words, only the first word will be returned.
-     *
-     *
-     * If the student has already mastered one or more words, those will be returned, plus one
-     * additional word to be mastered next.
-     */
-    fun getAvailableWordGsons(
-        context: Context,
-        contentProviderApplicationId: String,
-        analyticsApplicationId: String
-    ): List<WordGson> {
-        Log.i(TAG, "getAvailableWordGsons")
-
-        val wordGsons: MutableList<WordGson> = ArrayList()
-
-        val allWordGsons = getAllWordGsons(context, contentProviderApplicationId)
-        Log.i(TAG, "allWordGsons.size(): " + allWordGsons.size)
-        for (wordGson in allWordGsons) {
-            Log.i(
-                TAG,
-                "wordGson.getText(): \"" + wordGson.text + "\""
-            )
-            val wordAssessmentEventGsons = EventProviderUtil.getWordAssessmentEventGsonsByWord(
-                wordGson = wordGson,
-                context = context,
-                analyticsApplicationId = analyticsApplicationId
-            )
-            Log.i(
-                TAG,
-                "wordAssessmentEventGsons.size(): " + wordAssessmentEventGsons.size
-            )
-            val isWordMastered = MasteryHelper.isWordMastered(wordAssessmentEventGsons)
-            Log.i(
-                TAG,
-                "isWordMastered: $isWordMastered"
-            )
-            wordGsons.add(wordGson)
-            if (!isWordMastered) {
-                break
-            }
-        }
-
-        return wordGsons
     }
 
     /**
