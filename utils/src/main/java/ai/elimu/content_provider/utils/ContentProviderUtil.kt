@@ -742,22 +742,22 @@ object ContentProviderUtil {
     }
 
     /**
-     * Returns the videos labeled with the given number, e.g. videos about the number 5.
+     * Returns the videos labeled with a number having the given value, e.g. videos about the number 5.
      *
      * Matches are looked up in the `Video_Number` table. Returns an empty list if no videos are
      * labeled with the number.
      */
-    suspend fun getVideoGsonsByNumber(
+    suspend fun getVideoGsonsByNumberValue(
         context: Context,
         contentProviderApplicationId: String,
-        numberId: Long
+        numberValue: Int
     ): List<VideoGson> {
-        Log.i(TAG, "getVideoGsonsByNumber: $numberId")
+        Log.i(TAG, "getVideoGsonsByNumberValue: $numberValue")
 
         val videoGsons: MutableList<VideoGson> = ArrayList()
 
         val videosUri =
-            "content://$contentProviderApplicationId.provider.video_provider/videos/by-number-label-id/$numberId".toUri()
+            "content://$contentProviderApplicationId.provider.video_provider/videos/by-number-value/$numberValue".toUri()
         Log.i(TAG, "videosUri: $videosUri")
 
         val videosCursor = context.contentResolver.query(videosUri, null, null, null, null)
