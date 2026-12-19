@@ -100,6 +100,24 @@ class VideoContentProvider : ContentProvider() {
 
                 return cursor
             }
+            CODE_VIDEOS_BY_NUMBER_LABEL_ID -> {
+                // Extract the Number ID from the URI
+                val pathSegments = uri.pathSegments
+                Log.i(TAG, "pathSegments: $pathSegments")
+                val numberIdAsString = pathSegments[2]
+                val numberId = numberIdAsString.toLong()
+                Log.i(TAG, "numberId: $numberId")
+
+                // Get the Room Cursor
+                val cursor = videoDao.loadAllByNumberLabelAsCursor(numberId)
+                Log.i(TAG, "cursor: $cursor")
+
+                cursor.setNotificationUri(context.contentResolver, uri)
+
+                cursor.extras = prepareBundle()
+
+                return cursor
+            }
             else -> {
                 throw IllegalArgumentException("Unknown URI: $uri")
             }
@@ -195,6 +213,7 @@ class VideoContentProvider : ContentProvider() {
         private const val CODE_VIDEOS = 1
         private const val CODE_VIDEO_ID = 2
         private const val CODE_VIDEO_TITLE = 4
+        private const val CODE_VIDEOS_BY_NUMBER_LABEL_ID = 5
 
         private val MATCHER = UriMatcher(UriMatcher.NO_MATCH)
 
@@ -202,6 +221,7 @@ class VideoContentProvider : ContentProvider() {
             MATCHER.addURI(AUTHORITY, TABLE_VIDEOS, CODE_VIDEOS)
             MATCHER.addURI(AUTHORITY, "$TABLE_VIDEOS/#", CODE_VIDEO_ID)
             MATCHER.addURI(AUTHORITY, "$TABLE_VIDEOS/by-title/*", CODE_VIDEO_TITLE)
+            MATCHER.addURI(AUTHORITY, "$TABLE_VIDEOS/by-number-label-id/#", CODE_VIDEOS_BY_NUMBER_LABEL_ID)
         }
     }
 }
