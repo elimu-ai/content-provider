@@ -740,4 +740,46 @@ object ContentProviderUtil {
         return getAllVideoGsons(context, contentProviderApplicationId)
             .filter { it.numeracySkills?.contains(numeracySkill) == true }
     }
+
+    /**
+     * Returns the videos labeled with the given number, e.g. videos about the number 5.
+     *
+     * Matches are looked up in the `Video_Number` table. Returns an empty list if no videos are
+     * labeled with the number.
+     */
+    suspend fun getVideoGsonsByNumber(
+        context: Context,
+        contentProviderApplicationId: String,
+        numberId: Long
+    ): List<VideoGson> {
+        Log.i(TAG, "getVideoGsonsByNumber: $numberId")
+
+        val videoGsons: MutableList<VideoGson> = ArrayList()
+
+        val videosUri =
+            "content://$contentProviderApplicationId.provider.video_provider/videos/by-number-label-id/$numberId".toUri()
+        Log.i(TAG, "videosUri: $videosUri")
+
+        val videosCursor = context.contentResolver.query(videosUri, null, null, null, null)
+        Log.i(TAG, "videosCursor: $videosCursor")
+
+        if (videosCursor == null) {
+            Log.e(TAG, "videosCursor == null")
+            withContext(Dispatchers.Main) {
+                Toast.makeText(context, "videosCursor == null", Toast.LENGTH_LONG).show()
+            }
+        } else {
+            Log.i(TAG, "videosCursor.getCount(): ${videosCursor.count}")
+
+            videosCursor.use {
+                while (it.moveToNext()) {
+                    // Convert from Cursor to Gson
+                    videoGsons.add(CursorToVideoGsonConverter.getVideoGson(it))
+                }
+            }
+        }
+        Log.i(TAG, "videoGsons.size(): ${videoGsons.size}")
+
+        return videoGsons
+    }
 }
