@@ -6,6 +6,7 @@ import ai.elimu.content_provider.databinding.FragmentVideosBinding
 import ai.elimu.content_provider.rest.VideosService
 import ai.elimu.content_provider.room.GsonToRoomConverter.getVideo
 import ai.elimu.content_provider.room.db.RoomDb
+import ai.elimu.content_provider.room.entity.Video_Number
 import ai.elimu.content_provider.util.FileHelper.getVideoFile
 import ai.elimu.content_provider.util.MultimediaDownloader
 import ai.elimu.content_provider.util.showProgress
@@ -114,11 +115,13 @@ class VideosFragment : Fragment() {
 
                 val roomDb = RoomDb.getDatabase(context)
                 val videoDao = roomDb.videoDao()
+                val videoNumberDao = roomDb.video_NumberDao()
 
                 //                Video_WordDao video_WordDao = roomDb.video_WordDao();
 
                 // Empty the database table before downloading up-to-date content
 //                video_WordDao.deleteAll();
+                videoNumberDao.deleteAll()
                 videoDao.deleteAll()
 
                 // TODO: also delete corresponding video files (only those that are no longer used)
@@ -158,6 +161,21 @@ class VideosFragment : Fragment() {
                         // Store the Video in the database
                         videoDao.insert(video)
                         Log.i(javaClass.name, "Stored Video in database with ID " + video.id)
+                    }
+
+                    // Store all the Video's Number labels in the database
+                    val numberGsons = videoGson.numbers.orEmpty()
+                    Log.i(javaClass.name, "numberGsons.size: " + numberGsons.size)
+                    for (numberGson in numberGsons) {
+                        Log.i(javaClass.name, "numberGson.id: " + numberGson.id)
+                        val videoNumber = Video_Number()
+                        videoNumber.Video_id = videoGson.id
+                        videoNumber.numbers_id = numberGson.id
+                        videoNumberDao.insert(videoNumber)
+                        Log.i(
+                            javaClass.name,
+                            "Stored Video_Number in database. Video_id: " + videoNumber.Video_id + ", numbers_id: " + videoNumber.numbers_id
+                        )
                     }
 
                     //                    // Store all the Video's Word labels in the database

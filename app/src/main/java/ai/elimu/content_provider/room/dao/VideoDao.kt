@@ -27,6 +27,13 @@ interface VideoDao {
     @Query("SELECT * FROM Video WHERE title = :title")
     fun loadByTitleAsCursor(title: String?): Cursor
 
+    /**
+     * Loads the [Video]s labeled with a [ai.elimu.content_provider.room.entity.Number] having the given value,
+     * e.g. all videos labeled with the number 5.
+     */
+    @Query("SELECT * FROM Video v WHERE v.id IN (SELECT vn.Video_id FROM Video_Number vn WHERE vn.numbers_id IN (SELECT n.id FROM Number n WHERE n.value = :numberValue))")
+    fun loadAllByNumberValueAsCursor(numberValue: Int): Cursor
+
     @Update
     fun update(video: Video)
 
