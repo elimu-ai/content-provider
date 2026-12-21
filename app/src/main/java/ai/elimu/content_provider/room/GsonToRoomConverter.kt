@@ -161,6 +161,7 @@ object GsonToRoomConverter {
         // Image
         image.title = imageGson.title
         image.imageFormat = imageGson.imageFormat
+        image.dominantColor = imageGson.dominantColor
         image.checksumMd5 = imageGson.checksumMd5
 
         // Note: words are stored separately in Image_Word (see ImagesFragment.java)

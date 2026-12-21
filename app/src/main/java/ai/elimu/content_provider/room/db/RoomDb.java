@@ -47,7 +47,7 @@ import ai.elimu.content_provider.room.entity.Video_Number;
 import ai.elimu.content_provider.room.entity.Word;
 import ai.elimu.content_provider.room.entity.Word_LetterSound;
 
-@Database(version = 36, entities = {Letter.class, Sound.class, LetterSound.class, LetterSound_Letter.class, LetterSound_Sound.class, Word.class, Word_LetterSound.class, Number.class, Emoji.class, Emoji_Word.class, Image.class, Image_Word.class, StoryBook.class, StoryBookChapter.class, StoryBookParagraph.class, StoryBookParagraph_Word.class, Video.class, Video_Number.class})
+@Database(version = 37, entities = {Letter.class, Sound.class, LetterSound.class, LetterSound_Letter.class, LetterSound_Sound.class, Word.class, Word_LetterSound.class, Number.class, Emoji.class, Emoji_Word.class, Image.class, Image_Word.class, StoryBook.class, StoryBookChapter.class, StoryBookParagraph.class, StoryBookParagraph_Word.class, Video.class, Video_Number.class})
 @TypeConverters({Converters.class})
 public abstract class RoomDb extends RoomDatabase {
 
@@ -120,7 +120,8 @@ public abstract class RoomDb extends RoomDatabase {
                                     MIGRATION_32_33,
                                     MIGRATION_33_34,
                                     MIGRATION_34_35,
-                                    MIGRATION_35_36
+                                    MIGRATION_35_36,
+                                    MIGRATION_36_37
                             )
                             .build();
                 }
@@ -477,6 +478,16 @@ public abstract class RoomDb extends RoomDatabase {
         public void migrate(SupportSQLiteDatabase database) {
             Log.i(getClass().getName(), "migrate (35 --> 36)");
             String sql = "CREATE TABLE IF NOT EXISTS `Video_Number` (`Video_id` INTEGER NOT NULL, `numbers_id` INTEGER NOT NULL, PRIMARY KEY(`Video_id`, `numbers_id`))";
+            Log.i(getClass().getName(), "sql: " + sql);
+            database.execSQL(sql);
+        }
+    };
+
+    private static final Migration MIGRATION_36_37 = new Migration(36, 37) {
+        @Override
+        public void migrate(SupportSQLiteDatabase database) {
+            Log.i(getClass().getName(), "migrate (36 --> 37)");
+            String sql = "ALTER TABLE `Image` ADD COLUMN `dominantColor` TEXT";
             Log.i(getClass().getName(), "sql: " + sql);
             database.execSQL(sql);
         }

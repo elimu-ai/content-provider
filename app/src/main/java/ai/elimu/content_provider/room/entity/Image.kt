@@ -11,5 +11,6 @@ class Image : Content() {
     lateinit var title: String
 
     lateinit var imageFormat: ImageFormat
+    var dominantColor: String? = null
     lateinit var checksumMd5: String
 }

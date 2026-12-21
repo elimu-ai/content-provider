@@ -33,11 +33,16 @@ object CursorToImageGsonConverter {
         val imageFormat = ImageFormat.valueOf(imageFormatAsString)
         Log.i(TAG, "imageFormat: $imageFormat")
 
+        val columnDominantColor = cursor.getColumnIndex("dominantColor")
+        val dominantColor = cursor.getString(columnDominantColor)
+        Log.i(TAG, "dominantColor: \"$dominantColor\"")
+
         val image = ImageGson()
         image.id = id
         image.revisionNumber = revisionNumber
         image.title = title
         image.imageFormat = imageFormat
+        image.dominantColor = dominantColor
 
         return image
     }
