@@ -126,6 +126,52 @@ object ContentProviderUtil {
     }
 
     /**
+     * Returns the letter-sounds associated with the given word.
+     *
+     * Matches are looked up in the `Word_LetterSound` table. Returns an empty list if the word
+     * has no letter-sounds.
+     */
+    fun getLetterSoundGsons(
+        wordId: Long,
+        context: Context,
+        contentProviderApplicationId: String
+    ): List<LetterSoundGson> {
+        Log.i(TAG, "getLetterSoundGsons")
+
+        val letterSoundGsons: MutableList<LetterSoundGson> = ArrayList()
+
+        val letterSoundsUri =
+            "content://$contentProviderApplicationId.provider.letter_sound_provider/letter_sounds/by-word-id/$wordId".toUri()
+        Log.i(TAG, "letterSoundsUri: $letterSoundsUri")
+
+        val letterSoundsCursor =
+            context.contentResolver.query(letterSoundsUri, null, null, null, null)
+        Log.i(TAG, "letterSoundsCursor: $letterSoundsCursor")
+
+        if (letterSoundsCursor == null) {
+            Log.e(TAG, "letterSoundsCursor == null")
+            Toast.makeText(context, "letterSoundsCursor == null", Toast.LENGTH_LONG).show()
+        } else {
+            Log.i(TAG, "letterSoundsCursor.getCount(): ${letterSoundsCursor.count}")
+
+            letterSoundsCursor.use {
+                while (it.moveToNext()) {
+                    val letterSoundGson = CursorToLetterSoundGsonConverter.getLetterSoundGson(
+                        it,
+                        context,
+                        contentProviderApplicationId
+                    )
+                    letterSoundGsons.add(letterSoundGson)
+                }
+            }
+            Log.i(TAG, "letterSoundsCursor.isClosed(): ${letterSoundsCursor.isClosed}")
+        }
+        Log.i(TAG, "letterSoundGsons.size(): ${letterSoundGsons.size}")
+
+        return letterSoundGsons
+    }
+
+    /**
      * Returns all numbers, ordered by their numeric value.
      */
     fun getAllNumberGsons(
