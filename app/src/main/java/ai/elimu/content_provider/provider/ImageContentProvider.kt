@@ -118,6 +118,7 @@ class ImageContentProvider : ContentProvider() {
             putString("usage_count", Image::usageCount.name)
             putString("title", Image::title.name)
             putString("image_format", Image::imageFormat.name)
+            putString("dominant_color", Image::dominantColor.name)
             putString("checksum_md5", Image::checksumMd5.name)
         }
         return bundle
