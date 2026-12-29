@@ -9,7 +9,7 @@ object LanguageUtils {
 
     fun getLanguage(context: Context, providerId: String): Language? {
         val uri = ("content://" + providerId
-                + ".provider.shared_data/shared_data").toUri()
+                + ".provider.language_provider/language").toUri()
         val cursor = context.contentResolver.query(uri,
             null, null, null, null
         )
@@ -17,22 +17,12 @@ object LanguageUtils {
         cursor?.use {
             if (it.moveToNext()) {
                 val contentProviderLanguage = it.getString(
-                    it.getColumnIndexOrThrow(SharedDataKeys.KEY_LANGUAGE)
+                    it.getColumnIndexOrThrow(LanguageKeys.KEY_LANGUAGE)
                 )
                 Log.d("getLanguage", "ContentProvider language: $contentProviderLanguage")
-                return contentProviderLanguage.toLanguage()
+                return Language.entries.find { it.name == contentProviderLanguage }
             }
         }
         return null
-    }
-}
-
-fun String?.toLanguage(): Language? {
-    return when (this?.lowercase()) {
-        Language.ENG.isoCode -> Language.ENG
-        Language.HIN.isoCode -> Language.HIN
-        Language.TGL.isoCode -> Language.TGL
-        Language.THA.isoCode -> Language.THA
-        else -> null
     }
 }

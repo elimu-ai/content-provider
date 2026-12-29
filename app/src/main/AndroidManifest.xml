@@ -91,5 +91,11 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/video_file_path"/>
         </provider>
+
+        <provider
+            android:name=".provider.LanguageProvider"
+            android:authorities="${applicationId}.provider.language_provider"
+            android:enabled="true"
+            android:exported="true" />
     </application>
 </manifest>
