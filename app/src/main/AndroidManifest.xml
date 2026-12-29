@@ -93,8 +93,8 @@
         </provider>
 
         <provider
-            android:name=".provider.SharedDataProvider"
-            android:authorities="${applicationId}.provider.shared_data"
+            android:name=".provider.LanguageProvider"
+            android:authorities="${applicationId}.provider.language_provider"
             android:enabled="true"
             android:exported="true" />
     </application>

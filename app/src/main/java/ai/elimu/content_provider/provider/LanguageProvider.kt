@@ -2,7 +2,7 @@ package ai.elimu.content_provider.provider
 
 import ai.elimu.content_provider.BuildConfig
 import ai.elimu.content_provider.util.SharedPreferencesHelper
-import ai.elimu.content_provider.utils.SharedDataKeys
+import ai.elimu.content_provider.utils.LanguageKeys
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.UriMatcher
@@ -12,9 +12,9 @@ import android.net.Uri
 import android.util.Log
 
 /**
- * Shares data managed by the Content Provider (e.g. the chosen language) with other apps.
+ * Shares the chosen language of the educational content with other apps.
  */
-class SharedDataProvider : ContentProvider() {
+class LanguageProvider : ContentProvider() {
     override fun onCreate(): Boolean {
         Log.i(TAG, "onCreate")
         return true
@@ -33,8 +33,8 @@ class SharedDataProvider : ContentProvider() {
         val context = context ?: return null
 
         when (MATCHER.match(uri)) {
-            CODE_SHARED_DATA -> {
-                val cursor = MatrixCursor(arrayOf(SharedDataKeys.KEY_LANGUAGE))
+            CODE_LANGUAGE -> {
+                val cursor = MatrixCursor(arrayOf(LanguageKeys.KEY_LANGUAGE))
 
                 // The cursor remains empty until a language has been chosen
                 SharedPreferencesHelper.getLanguage(context)?.let { language ->
@@ -79,14 +79,14 @@ class SharedDataProvider : ContentProvider() {
     }
 
     companion object {
-        private const val TAG = "SharedDataProvider"
-        private const val AUTHORITY = BuildConfig.APPLICATION_ID + ".provider.shared_data"
-        private const val PATH_SHARED_DATA = "shared_data"
-        private const val CODE_SHARED_DATA = 1
+        private const val TAG = "LanguageProvider"
+        private const val AUTHORITY = BuildConfig.APPLICATION_ID + ".provider.language_provider"
+        private const val PATH_LANGUAGE = "language"
+        private const val CODE_LANGUAGE = 1
         private val MATCHER = UriMatcher(UriMatcher.NO_MATCH)
 
         init {
-            MATCHER.addURI(AUTHORITY, PATH_SHARED_DATA, CODE_SHARED_DATA)
+            MATCHER.addURI(AUTHORITY, PATH_LANGUAGE, CODE_LANGUAGE)
         }
     }
 }
