@@ -38,7 +38,7 @@ class LanguageProvider : ContentProvider() {
 
                 // The cursor remains empty until a language has been chosen
                 SharedPreferencesHelper.getLanguage(context)?.let { language ->
-                    cursor.addRow(arrayOf(language.isoCode))
+                    cursor.addRow(arrayOf(language.name))
                 }
 
                 return cursor

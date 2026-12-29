@@ -20,19 +20,9 @@ object LanguageUtils {
                     it.getColumnIndexOrThrow(LanguageKeys.KEY_LANGUAGE)
                 )
                 Log.d("getLanguage", "ContentProvider language: $contentProviderLanguage")
-                return contentProviderLanguage.toLanguage()
+                return Language.entries.find { it.name == contentProviderLanguage }
             }
         }
         return null
-    }
-}
-
-fun String?.toLanguage(): Language? {
-    return when (this?.lowercase()) {
-        Language.ENG.isoCode -> Language.ENG
-        Language.HIN.isoCode -> Language.HIN
-        Language.TGL.isoCode -> Language.TGL
-        Language.THA.isoCode -> Language.THA
-        else -> null
     }
 }
